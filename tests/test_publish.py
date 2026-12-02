@@ -39,7 +39,7 @@ def test_update_manifest_entry_script(tmp_path):
         "--source-ref", "v2.0.0-alpha.13",
         "--source-commit", "a" * 40,
         "--built-at", "2026-01-01T00:00:00Z",
-        "--workflow-run-url", "https://github.com/M5Devs/OpenROM-bins/actions/runs/123",
+        "--workflow-run-url", "https://github.com/OpenROMs/bins/actions/runs/123",
         "--toolchain", "gcc 14.2.0",
         "--build-flavor", "release"
     ]
