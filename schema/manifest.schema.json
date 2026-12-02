@@ -79,6 +79,10 @@
           "version_alias_of": {
             "type": "string"
           },
+          "version_check": {
+            "type": "string",
+            "enum": ["semver", "skip"]
+          },
           "note": {
             "type": "string"
           },

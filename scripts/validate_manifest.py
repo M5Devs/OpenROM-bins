@@ -125,6 +125,17 @@ def _validate_tool_fields(tool_name, tool_data, manifest, root, errors, warnings
     if version is not None and _is_placeholder_version(version):
         errors.append(f"tool '{tool_name}' has placeholder version {version!r}")
 
+    version_check = tool_data.get("version_check")
+    if version_check is not None and version_check not in {"semver", "skip"}:
+        errors.append(
+            f"tool '{tool_name}' invalid version_check {version_check!r} "
+            "(expected 'semver' or 'skip')"
+        )
+    elif version_check == "skip" and not tool_data.get("note"):
+        errors.append(
+            f"tool '{tool_name}' sets version_check 'skip' but has no note explaining why"
+        )
+
     upstream_repo = tool_data.get("upstream_repo", "")
     if upstream_repo and not str(upstream_repo).startswith("https://"):
         errors.append(

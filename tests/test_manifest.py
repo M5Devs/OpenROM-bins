@@ -225,6 +225,20 @@ def test_live_repo_manifest_passes():
     assert res.returncode == 0, res.stderr
 
 
+def test_live_ecm_documents_skipped_version_check():
+    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    ecm = manifest["tools"]["ecm"]
+    assert ecm["version_check"] == "skip"
+    assert ecm.get("note")
+
+
+def test_live_maxcso_version_matches_shipped_binary():
+    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    assert manifest["tools"]["maxcso"]["version"] == "1.13.0"
+
+
 # --- platform key / path rules --------------------------------------------
 
 def test_platform_key_not_allowed(tmp_path):
@@ -478,6 +492,28 @@ def test_version_alias_of_chain(tmp_path):
     del m["tools"]["other"]["version"]
     m["tools"]["other"]["version_alias_of"] = "demo"
     _assert_error(m, tmp_path, "is itself an alias")
+
+
+# --- version_check ---------------------------------------------------------
+
+def test_version_check_skip_requires_note(tmp_path):
+    m = _base_manifest()
+    m["tools"]["demo"]["version_check"] = "skip"
+    _assert_error(m, tmp_path, "has no note explaining why")
+
+
+def test_version_check_invalid_value(tmp_path):
+    m = _base_manifest()
+    m["tools"]["demo"]["version_check"] = "sometimes"
+    _assert_error(m, tmp_path, "invalid version_check")
+
+
+def test_version_check_skip_with_note_is_valid(tmp_path):
+    m = _base_manifest()
+    m["tools"]["demo"]["version_check"] = "skip"
+    m["tools"]["demo"]["note"] = "different version lineage"
+    errors, _ = _validate(m, tmp_path)
+    assert errors == []
 
 
 def test_aliased_tool_absent_from_versions(tmp_path):
