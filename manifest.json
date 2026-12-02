@@ -199,59 +199,6 @@
         }
       }
     },
-    "nkit": {
-      "version": "3.1.0",
-      "license": "MIT",
-      "upstream_repo": "https://github.com/Nanook/NKit",
-      "provenance": "upstream-release",
-      "note": "believed to come from NKit CLI release zips (see old update-nkit workflow in git history); unverified",
-      "platforms": {
-        "android/arm64-v8a": {
-          "path": "android/arm64-v8a/nkit",
-          "sha256": "6327674e2ef96a7079ed3126fa2a9c19f402691ef42d44d2e0360479ccfc3251",
-          "size": 20560112,
-          "executable": true,
-          "status": "ok",
-          "same_as": "linux/arm64/nkit"
-        },
-        "linux/arm64": {
-          "path": "linux/arm64/nkit",
-          "sha256": "6327674e2ef96a7079ed3126fa2a9c19f402691ef42d44d2e0360479ccfc3251",
-          "size": 20560112,
-          "executable": true,
-          "status": "ok"
-        },
-        "linux/x86_64": {
-          "path": "linux/x86_64/nkit",
-          "sha256": "485f4d2061368f760336af6257cd5bcff97b2b4c7e3750e7800d935072f67a9a",
-          "size": 20539440,
-          "executable": true,
-          "status": "ok"
-        },
-        "macos/arm64": {
-          "path": "macos/arm64/nkit",
-          "sha256": "02f754d19775b7e738dfb60455fc785726d8ed54e0348875c5ae60d4ba1d1037",
-          "size": 19140872,
-          "executable": true,
-          "status": "ok"
-        },
-        "macos/x86_64": {
-          "path": "macos/x86_64/nkit",
-          "sha256": "6df4cdad172d198a5024b8bfb377eddaea296572c9c8dacc9de160e41ed764ab",
-          "size": 19880880,
-          "executable": true,
-          "status": "ok"
-        },
-        "windows/x86_64": {
-          "path": "windows/x86_64/nkit.exe",
-          "sha256": "ecb52b3d876b98e8bc69d76ca0ada1dd7c7f041bf0b627418c03ebe75c2319c1",
-          "size": 20236288,
-          "executable": true,
-          "status": "ok"
-        }
-      },
-      "build_flavor": "legacy-unknown"
-    },
     "nodtool": {
       "version": "2.0.0-alpha.12",
       "license": "MIT OR Apache-2.0",

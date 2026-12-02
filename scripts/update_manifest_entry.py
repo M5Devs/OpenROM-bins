@@ -72,10 +72,10 @@ def validate_args(args):
 
 def main():
     parser = argparse.ArgumentParser(description="Update manifest.json entry and regenerate checksums")
-    parser.add_argument("--tool", required=True, help="Canonical tool key (e.g., chdman, nkit)")
+    parser.add_argument("--tool", required=True, help="Canonical tool key (e.g., chdman, xgdtool)")
     parser.add_argument("--os", required=True, help="Target OS (e.g., linux, windows, macos, android)")
     parser.add_argument("--arch", required=True, help="Target Arch (e.g., x86_64, arm64, arm64-v8a)")
-    parser.add_argument("--file-path", required=True, help="Relative path of the binary (e.g., linux/x86_64/nkit)")
+    parser.add_argument("--file-path", required=True, help="Relative path of the binary (e.g., linux/x86_64/chdman)")
     parser.add_argument("--sha256", required=True, help="Computed SHA-256 hash")
     parser.add_argument("--size", type=int, required=True, help="File size in bytes")
     parser.add_argument("--version", help="Tool version")
@@ -84,7 +84,7 @@ def main():
     parser.add_argument("--built-at", help="ISO timestamp of build")
     parser.add_argument("--workflow-run-url", help="GitHub Actions run URL")
     parser.add_argument("--toolchain", help="Compiler / toolchain version used")
-    parser.add_argument("--build-flavor", help="Build flavor e.g. nativeaot")
+    parser.add_argument("--build-flavor", help="Build flavor e.g. release")
 
     args = parser.parse_args()
 

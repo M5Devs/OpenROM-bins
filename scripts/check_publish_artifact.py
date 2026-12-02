@@ -2,8 +2,8 @@
 """Verify the downloaded artifact for a publish run.
 
 Enforces the exactly-one-file rule for every tool, filename character rules,
-the nkit and windows filename rules, and consistency with an existing manifest
-entry for the same tool and platform. Writes target_file/filename/sha256/size
+the windows filename rule, and consistency with an existing manifest entry for
+the same tool and platform. Writes target_file/filename/sha256/size
 to GITHUB_OUTPUT and exits non-zero on any violation.
 """
 import glob
@@ -51,9 +51,6 @@ def check(files, tool, os_name, arch_name, existing_entry):
         raise ArtifactError(
             f"Artifact filename {filename!r} must match ^[A-Za-z0-9._-]+$"
         )
-
-    if tool == "nkit" and filename not in ("nkit", "nkit.exe"):
-        raise ArtifactError(f"NKit binary filename invalid: {filename!r}")
 
     if os_name == "windows" and not filename.endswith(".exe"):
         raise ArtifactError(f"Windows artifact must end with .exe: {filename!r}")

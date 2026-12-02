@@ -41,18 +41,6 @@ def test_checksum_and_versions_roundtrip():
 
     assert paths == sorted(paths)
 
-def test_nkit_single_file_rule():
-    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
-        manifest = json.load(f)
-
-    nkit_data = manifest["tools"]["nkit"]
-    for plat_key, plat_entry in nkit_data["platforms"].items():
-        path = plat_entry["path"]
-        assert "nkit/" not in path, f"NKit path must not contain subfolder 'nkit/': {path}"
-        assert "nkds" not in path, f"NKit path must not reference 'nkds': {path}"
-        filename = os.path.basename(path)
-        assert filename in ["nkit", "nkit.exe"], f"NKit binary filename must be nkit or nkit.exe: {filename}"
-
 def test_input_validation_regexes():
     # Regexes used in update-binary and other workflows
     tool_regex = re.compile(r"^[a-z0-9-]+$")
@@ -309,48 +297,6 @@ def test_status_unverified_with_note_is_warning_only(tmp_path):
     assert any("unverified" in w for w in warnings)
 
 
-def _nkit_manifest(path):
-    m = _base_manifest()
-    m["tools"]["nkit"] = {
-        "version": "3.1.0", "license": "MIT",
-        "upstream_repo": "https://github.com/Nanook/NKit",
-        "provenance": "built-from-source", "build_flavor": "legacy-unknown",
-        "platforms": {
-            "linux/x86_64": {
-                "path": path, "sha256": "c" * 64,
-                "size": 5, "executable": True, "status": "ok",
-            }
-        },
-    }
-    return m
-
-
-def test_nkit_path_rules(tmp_path):
-    _assert_error(_nkit_manifest("linux/x86_64/nkit/nkit"), tmp_path,
-                  "must not contain 'nkit/'")
-
-
-def test_nkit_basename_must_be_nkit(tmp_path):
-    _assert_error(_nkit_manifest("linux/x86_64/nkit-extra"), tmp_path,
-                  "must be named nkit or nkit.exe")
-
-
-def test_nkit_nkds_forbidden(tmp_path):
-    m = _base_manifest()
-    m["tools"]["nkit"] = {
-        "version": "3.1.0", "license": "MIT",
-        "upstream_repo": "https://github.com/Nanook/NKit",
-        "provenance": "built-from-source", "build_flavor": "legacy-unknown",
-        "platforms": {
-            "linux/x86_64": {
-                "path": "linux/x86_64/nkds", "sha256": "c" * 64,
-                "size": 5, "executable": True, "status": "ok",
-            }
-        },
-    }
-    _assert_error(m, tmp_path, "must not reference 'nkds'")
-
-
 # --- same_as rules ---------------------------------------------------------
 
 def _two_platform_manifest():
@@ -479,27 +425,11 @@ def test_upstream_repo_must_be_https(tmp_path):
     _assert_error(m, tmp_path, "must be an https URL")
 
 
-def test_built_from_source_nativeaot_requires_source_commit(tmp_path):
-    m = _base_manifest()
-    m["tools"]["nkit"] = {
-        "version": "3.1.0", "license": "MIT",
-        "upstream_repo": "https://github.com/Nanook/NKit",
-        "provenance": "built-from-source", "build_flavor": "nativeaot",
-        "platforms": {"linux/x86_64": {
-            "path": "linux/x86_64/nkit", "sha256": "c" * 64, "size": 5,
-            "executable": True, "status": "ok"}},
-    }
-    _assert_error(m, tmp_path, "but has no source_commit")
-
-
-def test_nativeaot_only_for_nkit(tmp_path):
+def test_built_from_source_nonlegacy_requires_source_commit(tmp_path):
     m = _base_manifest()
     m["tools"]["demo"]["provenance"] = "built-from-source"
-    m["tools"]["demo"]["build_flavor"] = "nativeaot"
-    m["tools"]["demo"]["source_commit"] = "a" * 40
-    m["tools"]["demo"]["source_ref"] = "v1.0.0"
-    m["tools"]["demo"]["toolchain"] = "dotnet 10.0.103"
-    _assert_error(m, tmp_path, "may not use build_flavor 'nativeaot'")
+    m["tools"]["demo"]["build_flavor"] = "release"
+    _assert_error(m, tmp_path, "but has no source_commit")
 
 
 def test_built_from_source_unpinned_is_warning(tmp_path):
@@ -626,16 +556,6 @@ def test_strict_promotes_warnings(tmp_path):
 
 # --- positive live-manifest checks ----------------------------------------
 
-def test_live_android_nkit_same_as_valid():
-    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
-        manifest = json.load(f)
-    android = manifest["tools"]["nkit"]["platforms"]["android/arm64-v8a"]
-    linux = manifest["tools"]["nkit"]["platforms"]["linux/arm64"]
-    assert android["same_as"] == "linux/arm64/nkit"
-    assert android["sha256"] == linux["sha256"]
-    assert android["size"] == linux["size"]
-
-
 def test_live_macos_universal_pair_valid():
     with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
         manifest = json.load(f)
@@ -645,39 +565,6 @@ def test_live_macos_universal_pair_valid():
         if arm and arm.get("universal"):
             assert x86 and x86.get("universal")
             assert arm["sha256"] == x86["sha256"]
-
-
-# --- Task 5: nkit provenance + single-file rules --------------------------
-
-def test_nkit_single_file_rules_apply_for_upstream_release(tmp_path):
-    """The nkit path/basename rules must hold for any provenance."""
-    m = _base_manifest()
-    m["tools"]["nkit"] = {
-        "version": "3.1.0", "license": "MIT",
-        "upstream_repo": "https://github.com/Nanook/NKit",
-        "provenance": "upstream-release",
-        "platforms": {
-            "linux/x86_64": {
-                "path": "linux/x86_64/nkit-extra", "sha256": "c" * 64,
-                "size": 5, "executable": True, "status": "ok",
-            }
-        },
-    }
-    _assert_error(m, tmp_path, "must be named nkit or nkit.exe")
-
-
-def test_live_nkit_is_upstream_release_and_not_unpinned():
-    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
-        manifest = json.load(f)
-    assert manifest["tools"]["nkit"]["provenance"] == "upstream-release"
-    spec = importlib.util.spec_from_file_location(
-        "validate_manifest",
-        os.path.join(REPO_ROOT, "scripts", "validate_manifest.py"),
-    )
-    vm = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(vm)
-    _, warnings = vm.validate(manifest, REPO_ROOT)
-    assert not any("nkit" in w and "unpinned" in w for w in warnings)
 
 
 # --- Task 5: SOURCES.md generation ----------------------------------------
@@ -776,14 +663,6 @@ def test_licenses_readme_matches_manifest_license_strings():
         if actual != expected:
             mismatches.append((tool_name, expected, actual))
     assert not mismatches, f"license mismatches: {mismatches}"
-
-
-def test_licenses_readme_has_no_cancelled_nkit_build_text():
-    path = os.path.join(REPO_ROOT, "LICENSES", "README.md")
-    with open(path, "r", encoding="utf-8") as f:
-        text = f.read().lower()
-    for needle in ("nativeaot", "patches/nkit", "0001-single-tfm"):
-        assert needle not in text, f"LICENSES/README.md still mentions {needle!r}"
 
 
 # --- Task 5: SECURITY.md permissions table --------------------------------

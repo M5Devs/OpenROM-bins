@@ -142,10 +142,6 @@ def _validate_tool_fields(tool_name, tool_data, manifest, root, errors, warnings
         )
 
     build_flavor = tool_data.get("build_flavor")
-    if build_flavor == "nativeaot" and tool_name != "nkit":
-        errors.append(
-            f"tool '{tool_name}' may not use build_flavor 'nativeaot' (nkit only)"
-        )
 
     if provenance == "built-from-source":
         if build_flavor is not None and build_flavor != "legacy-unknown":
@@ -235,14 +231,6 @@ def _validate_platforms(tool_name, tool_data, errors, warnings):
                 errors.append(f"{where} status 'unverified' requires a non-empty note")
             else:
                 warnings.append(f"{where} status is 'unverified': {plat_data['note']}")
-
-        if tool_name == "nkit":
-            if "nkit/" in str(path):
-                errors.append(f"{where} nkit path must not contain 'nkit/'")
-            if "nkds" in str(path):
-                errors.append(f"{where} nkit path must not reference 'nkds'")
-            if parts and os.path.basename(str(path)) not in ("nkit", "nkit.exe"):
-                errors.append(f"{where} nkit binary must be named nkit or nkit.exe")
 
 
 def _validate_same_as(manifest, errors):
