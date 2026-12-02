@@ -1,4 +1,4 @@
-# OpenROM Binaries (M5Devs/OpenROM-bins)
+# OpenROM Binaries
 
 This repository holds **metadata, scripts and GitHub workflows only**. The
 pre-compiled binaries used by [OpenROM](https://github.com/M5Devs/OpenROM) are
