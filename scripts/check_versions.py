@@ -20,6 +20,7 @@ from packaging.version import InvalidVersion, Version
 
 GITHUB_API = "https://api.github.com"
 ISSUE_TITLE = "🔔 Upstream Binary Updates Available"
+ISSUE_SEARCH = "Upstream Binary Updates Available"
 
 
 def parse_version(value):
@@ -142,7 +143,7 @@ def _update_issue(body):
     raw = subprocess.check_output([
         "gh", "issue", "list",
         "--state", "open",
-        "--search", ISSUE_TITLE,
+        "--search", ISSUE_SEARCH,
         "--json", "number,title",
         "--limit", "10",
     ], text=True)
