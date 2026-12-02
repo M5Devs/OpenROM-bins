@@ -5,7 +5,7 @@
 If you discover a security vulnerability, a corrupted binary, or a checksum
 mismatch in this repository or the SourceForge mirrors, report it privately
 through a GitHub security advisory on
-[M5Devs/OpenROM-bins](https://github.com/M5Devs/OpenROM-bins) or contact the
+[OpenROMs/bins](https://github.com/OpenROMs/bins) or contact the
 maintainers at [M5Devs](https://github.com/M5Devs).
 
 ## Verifying binaries
