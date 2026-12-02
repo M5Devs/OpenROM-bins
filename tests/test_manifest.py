@@ -48,11 +48,12 @@ def test_input_validation_regexes():
     sha256_regex = re.compile(r"^[0-9a-fA-F]{64}$")
 
     assert tool_regex.match("chdman")
-    assert tool_regex.match("saturn-patcher")
+    assert tool_regex.match("xdelta3")
+    assert tool_regex.match("my-tool")
     assert not tool_regex.match("Tool_Name")
 
-    assert filename_regex.match("XGDTool.exe")
-    assert filename_regex.match("extract-xiso")
+    assert filename_regex.match("nodtool.exe")
+    assert filename_regex.match("xdelta3")
     assert not filename_regex.match("file;rm -rf /")
 
     assert sha256_regex.match("a" * 64)
@@ -63,14 +64,14 @@ def dummy_server(tmp_path):
     # Setup dummy directory layout matching manifest relative path for 1 dummy binary
     os_dir = tmp_path / "linux" / "x86_64"
     os_dir.mkdir(parents=True)
-    dummy_bin = os_dir / "saturn-patcher"
+    dummy_bin = os_dir / "nodtool"
 
-    # We will test fetching saturn-patcher for linux/x86_64
+    # We will test fetching nodtool for linux/x86_64
     with open(MANIFEST_PATH, "r") as f:
         manifest = json.load(f)
 
-    exp_entry = manifest["tools"]["saturn-patcher"]["platforms"]["linux/x86_64"]
-    dummy_data = b"DUMMY_SATURN_PATCHER_BINARY_DATA"
+    exp_entry = manifest["tools"]["nodtool"]["platforms"]["linux/x86_64"]
+    dummy_data = b"DUMMY_NODTOOL_BINARY_DATA"
 
     # Write a test manifest override or mock data
     import hashlib
@@ -78,8 +79,8 @@ def dummy_server(tmp_path):
 
     # Modify dummy manifest in tmp_path
     mock_manifest = json.loads(json.dumps(manifest))
-    mock_manifest["tools"]["saturn-patcher"]["platforms"]["linux/x86_64"]["sha256"] = actual_sha
-    mock_manifest["tools"]["saturn-patcher"]["platforms"]["linux/x86_64"]["size"] = len(dummy_data)
+    mock_manifest["tools"]["nodtool"]["platforms"]["linux/x86_64"]["sha256"] = actual_sha
+    mock_manifest["tools"]["nodtool"]["platforms"]["linux/x86_64"]["size"] = len(dummy_data)
 
     manifest_file = tmp_path / "manifest.json"
     with open(manifest_file, "w") as f:
@@ -117,7 +118,7 @@ def test_fetch_bins_script(dummy_server):
     # Replace manifest in REPO_ROOT temporarily or test with script directly
     cmd = [
         script_path,
-        "--tool", "saturn-patcher",
+        "--tool", "nodtool",
         "--os", "linux",
         "--arch", "x86_64",
         "--target-dir", str(target_dir)
@@ -133,9 +134,9 @@ def test_fetch_bins_script(dummy_server):
 
         res = subprocess.run(cmd, env=env, capture_output=True, text=True)
         assert res.returncode == 0, f"fetch-bins.sh failed: {res.stderr}"
-        fetched_file = target_dir / "saturn-patcher"
+        fetched_file = target_dir / "nodtool"
         assert fetched_file.exists()
-        assert fetched_file.read_bytes() == b"DUMMY_SATURN_PATCHER_BINARY_DATA"
+        assert fetched_file.read_bytes() == b"DUMMY_NODTOOL_BINARY_DATA"
     finally:
         with open(MANIFEST_PATH, "wb") as f:
             f.write(orig_manifest_content)
@@ -223,6 +224,14 @@ def test_live_repo_manifest_passes():
     cmd = ["python3", os.path.join(REPO_ROOT, "scripts", "validate_manifest.py")]
     res = subprocess.run(cmd, capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
+
+
+def test_live_manifest_tracks_only_core_tools():
+    with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    assert set(manifest["tools"]) == {
+        "chdman", "ecm", "maxcso", "nodtool", "unecm", "xdelta3"
+    }
 
 
 def test_live_ecm_documents_skipped_version_check():

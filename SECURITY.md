@@ -31,8 +31,6 @@ Each workflow requests only the scopes it needs:
 | `check-versions.yml` | `contents: read`, `issues: write` | Read the manifest; open/update an issue on a version change |
 | `verify-sourceforge.yml` | `contents: read` | Read the manifest and re-download published files |
 | `publish-sourceforge.yml` | `contents: write`, `pull-requests: write` | Commit manifest updates and open the manifest PR |
-| `build-saturn-patcher.yml` | `contents: write`, `pull-requests: write` | Call `publish-sourceforge.yml` |
-| `build-xgdtool.yml` | `contents: write`, `pull-requests: write` | Call `publish-sourceforge.yml` |
 | `fetch_android_bins.yml` | `contents: write`, `pull-requests: write` | Call `publish-sourceforge.yml` |
 | `update-chdman.yml` | `contents: write`, `pull-requests: write` | Call `publish-sourceforge.yml` |
 | `update-binary.yml` | `contents: write`, `pull-requests: write` | Call `publish-sourceforge.yml` |

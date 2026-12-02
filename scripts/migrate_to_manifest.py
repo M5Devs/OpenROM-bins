@@ -36,21 +36,6 @@ TOOL_METADATA = {
         "license": "MIT OR Apache-2.0",
         "upstream_repo": "https://github.com/encounter/nod",
         "provenance": "upstream-release"
-    },
-    "extract-xiso": {
-        "license": "BSD-4-Clause",
-        "upstream_repo": "https://github.com/XboxDev/extract-xiso",
-        "provenance": "upstream-release"
-    },
-    "saturn-patcher": {
-        "license": "GPL-3.0-or-later",
-        "upstream_repo": "https://github.com/M5Devs/saturn-patcher",
-        "provenance": "built-from-source"
-    },
-    "xgdtool": {
-        "license": "GPL-3.0-only",
-        "upstream_repo": "https://github.com/wiredopposite/XGDTool",
-        "provenance": "built-from-source"
     }
 }
 
@@ -86,7 +71,7 @@ def main():
     manifest_tools = {}
 
     for sha256, rel_path in checksum_entries:
-        # e.g., android/arm64-v8a/chdman or windows/x86_64/XGDTool.exe
+        # e.g., android/arm64-v8a/chdman or windows/x86_64/xdelta3.exe
         parts = rel_path.split("/")
         if len(parts) != 3:
             print(f"Skipping unusual path: {rel_path}", file=sys.stderr)
@@ -124,8 +109,6 @@ def main():
         size = 0
         if rel_path in sf_status and "size" in sf_status[rel_path]:
             size = sf_status[rel_path]["size"]
-        elif rel_path == "windows/x86_64/XGDTool.exe":
-            size = 6411776
 
         plat_entry = {
             "path": rel_path,
@@ -136,7 +119,7 @@ def main():
         }
 
         # Handle universal / same_as annotations
-        if os_name == "macos" and filename in ["extract-xiso", "xdelta3"]:
+        if os_name == "macos" and filename == "xdelta3":
             plat_entry["universal"] = True
 
         if os_name == "android":

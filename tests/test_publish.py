@@ -29,18 +29,18 @@ def test_update_manifest_entry_script(tmp_path):
 
     cmd = [
         "python3", str(scripts_dir / "update_manifest_entry.py"),
-        "--tool", "saturn-patcher",
+        "--tool", "nodtool",
         "--os", "linux",
         "--arch", "x86_64",
-        "--file-path", "linux/x86_64/saturn-patcher",
+        "--file-path", "linux/x86_64/nodtool",
         "--sha256", dummy_sha,
         "--size", "123456",
-        "--version", "0.2.0",
-        "--source-ref", "v0.2.0",
+        "--version", "2.0.0-alpha.13",
+        "--source-ref", "v2.0.0-alpha.13",
         "--source-commit", "a" * 40,
         "--built-at", "2026-01-01T00:00:00Z",
         "--workflow-run-url", "https://github.com/M5Devs/OpenROM-bins/actions/runs/123",
-        "--toolchain", "rustc 1.85.0",
+        "--toolchain", "gcc 14.2.0",
         "--build-flavor", "release"
     ]
 
@@ -50,11 +50,11 @@ def test_update_manifest_entry_script(tmp_path):
     with open(tmp_repo / "manifest.json", "r", encoding="utf-8") as f:
         updated_manifest = json.load(f)
 
-    tool = updated_manifest["tools"]["saturn-patcher"]
-    assert tool["version"] == "0.2.0"
-    assert tool["source_ref"] == "v0.2.0"
+    tool = updated_manifest["tools"]["nodtool"]
+    assert tool["version"] == "2.0.0-alpha.13"
+    assert tool["source_ref"] == "v2.0.0-alpha.13"
     assert tool["source_commit"] == "a" * 40
-    assert tool["toolchain"] == "rustc 1.85.0"
+    assert tool["toolchain"] == "gcc 14.2.0"
 
     plat = tool["platforms"]["linux/x86_64"]
     assert plat["sha256"] == dummy_sha
@@ -115,15 +115,15 @@ def _valid_inputs(**overrides):
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"IN_OS": "linux", "IN_ARCH": "arm64", "IN_TOOL": "saturn-patcher",
-         "IN_ARTIFACT": "saturn-patcher-linux-arm64"},
+        {"IN_OS": "linux", "IN_ARCH": "arm64", "IN_TOOL": "nodtool",
+         "IN_ARTIFACT": "nodtool-linux-arm64"},
         {"IN_OS": "android", "IN_ARCH": "arm64-v8a", "IN_TOOL": "chdman",
          "IN_ARTIFACT": "android-chdman"},
-        {"IN_OS": "macos", "IN_ARCH": "arm64", "IN_TOOL": "xgdtool",
-         "IN_ARTIFACT": "xgdtool-macos-arm64",
-         "IN_VERSION": "1.0.0", "IN_SOURCE_REF": "v1.0.0",
+        {"IN_OS": "macos", "IN_ARCH": "arm64", "IN_TOOL": "xdelta3",
+         "IN_ARTIFACT": "xdelta3-macos-arm64",
+         "IN_VERSION": "3.2.2", "IN_SOURCE_REF": "v3.2.2",
          "IN_SOURCE_COMMIT": "a" * 40,
-         "IN_TOOLCHAIN": "rustc 1.85.0 (x86_64-unknown-linux-musl)",
+         "IN_TOOLCHAIN": "gcc 14.2.0",
          "IN_BUILD_FLAVOR": "release"},
     ],
 )
@@ -140,7 +140,7 @@ def test_validate_publish_inputs_accepts_valid(overrides):
         {"IN_OS": "windows", "IN_ARCH": "arm64"},                # bad combo
         {"IN_OS": "linux", "IN_ARCH": "arm64-v8a"},              # bad combo
         {"IN_TOOL": "does-not-exist"},                           # unknown tool
-        {"IN_TOOL": "XGDTool"},                                  # uppercase tool
+        {"IN_TOOL": "Chdman"},                                   # uppercase tool
         {"IN_TOOL": "chdman; rm -rf /"},                         # tool injection
         {"IN_VERSION": "1.0; echo pwned"},                       # version injection
         {"IN_VERSION": "$(id)"},                                 # version cmdsubst
@@ -192,8 +192,8 @@ def _run_artifact_checker(tmp_path, files, tool, os_name, arch):
     "files,tool,os_name,arch",
     [
         (["chdman"], "chdman", "android", "arm64-v8a"),
-        (["saturn-patcher"], "saturn-patcher", "linux", "arm64"),
-        (["XGDTool"], "xgdtool", "linux", "x86_64"),
+        (["nodtool"], "nodtool", "linux", "arm64"),
+        (["xdelta3"], "xdelta3", "linux", "x86_64"),
     ],
 )
 def test_artifact_checker_accepts_single_file(tmp_path, files, tool, os_name, arch):
@@ -205,7 +205,7 @@ def test_artifact_checker_accepts_single_file(tmp_path, files, tool, os_name, ar
     "files,tool,os_name,arch",
     [
         ([], "chdman", "linux", "x86_64"),                       # zero files
-        (["chdman", "xgdtool"], "chdman", "linux", "x86_64"),    # two files
+        (["chdman", "nodtool"], "chdman", "linux", "x86_64"),    # two files
         (["chdman"], "chdman", "windows", "x86_64"),             # windows no .exe
         (["notchdman"], "chdman", "linux", "x86_64"),            # manifest mismatch
     ],
@@ -244,10 +244,10 @@ def _setup_update_repo(tmp_path):
 
 def _run_update_entry(scripts_dir, tmp_repo, **overrides):
     args = {
-        "--tool": "saturn-patcher",
+        "--tool": "nodtool",
         "--os": "linux",
         "--arch": "x86_64",
-        "--file-path": "linux/x86_64/saturn-patcher",
+        "--file-path": "linux/x86_64/nodtool",
         "--sha256": "1" * 64,
         "--size": "123456",
         "--built-at": "2026-01-01T00:00:00Z",
@@ -266,7 +266,7 @@ def _run_update_entry(scripts_dir, tmp_repo, **overrides):
         {"--sha256": "a" * 63},                                  # short sha256
         {"--size": "0"},                                         # size zero
         {"--size": "-5"},                                        # negative size
-        {"--file-path": "macos/arm64/saturn-patcher"},           # os/arch mismatch
+        {"--file-path": "macos/arm64/nodtool"},                  # os/arch mismatch
         {"--file-path": "linux/x86_64/.."},                      # path traversal
         {"--file-path": "linux/x86_64/../evil"},                 # path traversal
         {"--file-path": "linux/x86_64"},                         # too few segments
