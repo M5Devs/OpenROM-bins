@@ -56,8 +56,6 @@ build-* / update-*  ->  publish-sourceforge.yml  ->  one manifest PR  ->  verify
 
 * `publish-sourceforge.yml` — reusable workflow: uploads one artifact to
   SourceForge and opens/updates **one** manifest PR per run.
-* `build-saturn-patcher.yml` — builds saturn-patcher from source for its platforms.
-* `build-xgdtool.yml` — builds XGDTool from source for its platforms.
 * `fetch_android_bins.yml` — fetches/builds the Android arm64-v8a binaries.
 * `update-chdman.yml` — extracts chdman from the `@emmercm/chdman-*` npm packages.
 * `update-binary.yml` — uploads a single operator-supplied binary.
@@ -65,6 +63,9 @@ build-* / update-*  ->  publish-sourceforge.yml  ->  one manifest PR  ->  verify
 * `check-versions.yml` / `check-all-versions.yml` — report newer upstream versions.
 * `ci.yml` — runs manifest tests and the single-brace-expression guard.
 * `purge-history.yml` — removes accidentally committed binary paths from history.
+
+Specialized tools are maintained as `.orplug` plugins in the OpenROM Extension
+Store and are not tracked in this repository.
 
 ## 4. Trust model
 
@@ -101,8 +102,6 @@ compared against SourceForge's published host-key fingerprints before use.
 
 * `chdman` is a legacy `npm-package` entry: no `package`/`dist_integrity` is
   recorded in the manifest, so `validate_manifest.py --strict` warns about it.
-* `saturn-patcher` and `xgdtool` are `built-from-source` but unpinned until their
-  first real build records a `source_commit`.
 * The Android `xdelta3` entry is not rebuilt: the upstream linux-arm64 asset is
   dynamically linked and would not run on Android.
 

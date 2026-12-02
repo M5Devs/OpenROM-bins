@@ -72,7 +72,7 @@ def validate_args(args):
 
 def main():
     parser = argparse.ArgumentParser(description="Update manifest.json entry and regenerate checksums")
-    parser.add_argument("--tool", required=True, help="Canonical tool key (e.g., chdman, xgdtool)")
+    parser.add_argument("--tool", required=True, help="Canonical tool key (e.g., chdman, nodtool)")
     parser.add_argument("--os", required=True, help="Target OS (e.g., linux, windows, macos, android)")
     parser.add_argument("--arch", required=True, help="Target Arch (e.g., x86_64, arm64, arm64-v8a)")
     parser.add_argument("--file-path", required=True, help="Relative path of the binary (e.g., linux/x86_64/chdman)")

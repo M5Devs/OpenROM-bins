@@ -1,10 +1,7 @@
 {
   "chdman": "mame0289",
   "ecm": "2.0.0",
-  "extract-xiso": "build-202609111233",
   "maxcso": "1.13.0",
   "nodtool": "2.0.0-alpha.12",
-  "saturn-patcher": "0.1.0",
-  "xdelta3": "3.2.0",
-  "xgdtool": "1.0.0"
+  "xdelta3": "3.2.0"
 }
