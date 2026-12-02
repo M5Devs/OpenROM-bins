@@ -28,8 +28,6 @@ https://downloads.sourceforge.net/project/openrom-binaries/windows/x86_64/chdman
 
 * **Paths** are exactly the `path` values in `manifest.json`, i.e.
   `{os}/{arch}/{basename}`. Each platform entry also records `sha256` and `size`.
-* **NKit is ONE file per platform**: `nkit` (`nkit.exe` on Windows). There is no
-  `nkit/` subdirectory and no `nkds`; no sibling files are required.
 * **Checksums format**: `checksums.sha256` has one line per binary, sorted by
   path, in `sha256sum` format: 64 lowercase hex characters, two spaces, then the
   relative path.
@@ -103,8 +101,6 @@ compared against SourceForge's published host-key fingerprints before use.
 
 * `chdman` is a legacy `npm-package` entry: no `package`/`dist_integrity` is
   recorded in the manifest, so `validate_manifest.py --strict` warns about it.
-* `nkit` provenance is unverified (`upstream-release`, believed to come from the
-  NKit CLI release zips); the binaries predate this manifest.
 * `saturn-patcher` and `xgdtool` are `built-from-source` but unpinned until their
   first real build records a `source_commit`.
 * The Android `xdelta3` entry is not rebuilt: the upstream linux-arm64 asset is

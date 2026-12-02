@@ -42,12 +42,6 @@ TOOL_METADATA = {
         "upstream_repo": "https://github.com/XboxDev/extract-xiso",
         "provenance": "upstream-release"
     },
-    "nkit": {
-        "license": "MIT",
-        "upstream_repo": "https://github.com/Nanook/NKit",
-        "provenance": "built-from-source",
-        "build_flavor": "legacy-unknown"
-    },
     "saturn-patcher": {
         "license": "GPL-3.0-or-later",
         "upstream_repo": "https://github.com/M5Devs/saturn-patcher",
@@ -147,7 +141,7 @@ def main():
 
         if os_name == "android":
             # android bins matching linux/arm64
-            if filename in ["chdman", "ecm", "nkit", "unecm"]:
+            if filename in ["chdman", "ecm", "unecm"]:
                 plat_entry["same_as"] = f"linux/arm64/{filename}"
             if filename == "xdelta3":
                 plat_entry["version"] = "3.2.2"

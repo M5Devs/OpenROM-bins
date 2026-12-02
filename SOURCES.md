@@ -12,7 +12,6 @@ commit SHAs, provenance, toolchains and patches for every binary tracked in
 | ecm | 2.0.0 | https://github.com/kidoz/ecm | upstream-release | unknown | unknown | unknown | unknown | unknown |
 | extract-xiso | build-202609111233 | https://github.com/XboxDev/extract-xiso | upstream-release | unknown | unknown | unknown | unknown | unknown |
 | maxcso | 1.4.0 | https://github.com/unknownbrackets/maxcso | upstream-release | unknown | unknown | unknown | unknown | unknown |
-| nkit | 3.1.0 | https://github.com/Nanook/NKit | upstream-release | unknown | unknown | unknown | unknown | believed to come from NKit CLI release zips (see old update-nkit workflow in git history); unverified |
 | nodtool | 2.0.0-alpha.12 | https://github.com/encounter/nod | upstream-release | unknown | unknown | unknown | unknown | unknown |
 | saturn-patcher | 0.1.0 | https://github.com/ralfguth/saturn-patcher-egui | built-from-source | unknown | unknown | unknown | unknown | unknown |
 | unecm | same as ecm | https://github.com/kidoz/ecm | upstream-release | unknown | unknown | unknown | unknown | version taken from ecm (same upstream project) |

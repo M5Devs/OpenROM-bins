@@ -115,8 +115,6 @@ def _valid_inputs(**overrides):
 @pytest.mark.parametrize(
     "overrides",
     [
-        {"IN_OS": "windows", "IN_ARCH": "x86_64", "IN_TOOL": "nkit",
-         "IN_ARTIFACT": "nkit-windows-x86_64"},
         {"IN_OS": "linux", "IN_ARCH": "arm64", "IN_TOOL": "saturn-patcher",
          "IN_ARTIFACT": "saturn-patcher-linux-arm64"},
         {"IN_OS": "android", "IN_ARCH": "arm64-v8a", "IN_TOOL": "chdman",
@@ -193,7 +191,6 @@ def _run_artifact_checker(tmp_path, files, tool, os_name, arch):
 @pytest.mark.parametrize(
     "files,tool,os_name,arch",
     [
-        (["nkit.exe"], "nkit", "windows", "x86_64"),
         (["chdman"], "chdman", "android", "arm64-v8a"),
         (["saturn-patcher"], "saturn-patcher", "linux", "arm64"),
         (["XGDTool"], "xgdtool", "linux", "x86_64"),
@@ -209,7 +206,6 @@ def test_artifact_checker_accepts_single_file(tmp_path, files, tool, os_name, ar
     [
         ([], "chdman", "linux", "x86_64"),                       # zero files
         (["chdman", "xgdtool"], "chdman", "linux", "x86_64"),    # two files
-        (["nkit-3.exe"], "nkit", "windows", "x86_64"),           # nkit bad name
         (["chdman"], "chdman", "windows", "x86_64"),             # windows no .exe
         (["notchdman"], "chdman", "linux", "x86_64"),            # manifest mismatch
     ],

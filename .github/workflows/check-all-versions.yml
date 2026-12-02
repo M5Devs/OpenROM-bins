@@ -19,7 +19,7 @@ jobs:
         run: |
           .\scripts\fetch-bins.ps1 -Os "windows" -Arch "x86_64" -TargetDir ".\bin"
 
-      - name: Test Execution & NKit Standalone
+      - name: Test Execution
         shell: pwsh
         run: |
           $env:DOTNET_ROOT = ""
